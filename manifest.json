@@ -1,0 +1,10 @@
+{
+  "name": "BORUN QURAN",
+  "short_name": "BORUN QURAN",
+  "description": "Чтение Священного Корана",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f6f1",
+  "theme_color": "#073f32",
+  "lang": "ru"
+}
