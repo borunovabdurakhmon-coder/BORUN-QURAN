@@ -20,7 +20,15 @@ main{max-width:760px;margin:auto;padding:20px 16px 40px}.welcome{margin:2px 0 14
 .list{display:grid;gap:9px}.surah{display:flex;align-items:center;gap:13px;width:100%;padding:13px;background:var(--card);border:1px solid var(--line);border-radius:15px;color:var(--ink);text-align:left;cursor:pointer}.num{width:39px;height:39px;display:grid;place-items:center;flex:none;color:var(--gold);font-weight:700;border:1px solid #c7a45b66;border-radius:12px;transform:rotate(0deg)}.surah-info{min-width:0;flex:1}.surah-name{font-weight:700}.surah-meta{font-size:12px;color:var(--muted)}.surah-ar{font-family:"Noto Naskh Arabic","Amiri",serif;direction:rtl;font-size:21px}
 .panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:16px}.panel.active{display:block}.back{border:0;background:transparent;color:var(--green2);font-weight:700;padding:4px 0 12px}.reader-title{text-align:center}.reader-title .surah-ar{font-size:30px}.reader-title h2{margin:3px}.reader-title p{color:var(--muted);font-size:13px}.notice{background:#c7a45b18;border:1px solid #c7a45b66;border-radius:13px;padding:13px;font-size:13px;color:var(--ink);margin-top:14px}.notice a{color:var(--green2);font-weight:700}
 .settings{display:flex;gap:9px;flex-wrap:wrap}.settings button,.action{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 13px;border-radius:12px}.settings button.active{border-color:var(--gold);background:#c7a45b18}
-.empty{padding:24px;text-align:center;color:var(--muted);background:var(--card);border-radius:14px}.footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 10px}.small{font-size:12px;color:var(--muted)}
+.empty{padding:24px;text-align:center;color:var(--muted);background:var(--card);border-radius:14px}
+.ayah-list{display:grid;gap:12px;margin:16px 0}
+.ayah{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.ayah-number{font-size:12px;color:var(--gold);font-weight:700;margin-bottom:9px}
+.ayah-arabic{font-family:"Noto Naskh Arabic","Amiri",serif;font-size:27px;line-height:2;direction:rtl;text-align:right;margin:8px 0 14px}
+.ayah-label{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:700;margin-top:12px}
+.ayah-translation{font-size:16px;line-height:1.7;margin-top:4px}
+.ayah-translit{font-size:14px;line-height:1.7;color:var(--muted);margin-top:4px}
+.footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 10px}.small{font-size:12px;color:var(--muted)}
 @media(min-width:600px){.list{grid-template-columns:1fr 1fr}.surah{min-width:0}}
 </style>
 </head>
@@ -39,12 +47,9 @@ main{max-width:760px;margin:auto;padding:20px 16px 40px}.welcome{margin:2px 0 14
  <section id="reader" class="panel">
   <button class="back" id="backBtn">← Все суры</button>
   <div class="reader-title"><div class="surah-ar" id="readerArabic" lang="ar" translate="no"></div><h2 id="readerName"></h2><p id="readerMeta"></p></div>
-  <div class="notice">
-   <strong>Подключение проверенного текста</strong><br>
-   Интерфейс и каталог готовы. Для показа аятов с арабским оригиналом, русским переводом и транслитерацией нужно подключить официальный серверный доступ Quran Foundation. Секретные ключи нельзя помещать в приложение или GitHub Pages.
-   <p><a href="https://api-docs.quran.com/docs/quickstart/" target="_blank" rel="noopener">Официальная документация Quran Foundation</a></p>
-  </div>
-  <p class="small">Мы не будем подставлять непроверенный текст вместо аятов Корана.</p>
+  <div id="ayahStatus" class="notice">Загрузка текста Корана…</div>
+  <div id="ayahList" class="ayah-list"></div>
+  <p class="small">Арабский текст, перевод и транслитерация поступают из Quran Foundation. Перевод показывается отдельно от оригинала.</p>
   <button class="action" id="bookmarkBtn">☆ Добавить в закладки</button>
  </section>
  <section style="margin-top:24px">
@@ -176,6 +181,8 @@ const surahs = [
 const $=id=>document.getElementById(id);
 let selected=null;
 let saved=JSON.parse(localStorage.getItem("borun-quran-bookmarks")||"[]");
+// After deploying worker.js, replace this URL with your own Cloudflare Worker address.
+const API_BASE = "https://YOUR-WORKER.workers.dev";
 function render(filter=""){
  const q=filter.trim().toLowerCase();
  const found=surahs.filter(s=>String(s[0]).includes(q)||s[1].toLowerCase().includes(q)||s[2].includes(q)||s[3].toLowerCase().includes(q));
@@ -188,8 +195,26 @@ function openSurah(id){
  $("home").style.display="none"; $("reader").classList.add("active");
  $("readerArabic").textContent=selected[2]; $("readerName").textContent=selected[1]+" — "+selected[3];
  $("readerMeta").textContent=selected[5]+" · "+selected[4]+" аятов";
- updateBookmarkButton(); window.scrollTo({top:0,behavior:"smooth"});
+ updateBookmarkButton(); window.scrollTo({top:0,behavior:"smooth"}); loadSurah(id);
 }
+async function loadSurah(id){
+ const status=$("ayahStatus"), list=$("ayahList");
+ list.innerHTML="";
+ if(API_BASE.includes("YOUR-WORKER")){
+  status.innerHTML='Для загрузки аятов сначала нужно развернуть серверный модуль. <a href="https://api-docs.quran.com/docs/quickstart/" target="_blank" rel="noopener">Документация Quran Foundation</a>';
+  return;
+ }
+ status.textContent="Загружаем аяты из проверенного источника…";
+ try{
+  const response=await fetch(API_BASE+"/api/surah/"+id);
+  if(!response.ok) throw new Error("Сервер ответил: "+response.status);
+  const data=await response.json();
+  if(!Array.isArray(data.verses)||!data.verses.length) throw new Error(data.error||"Аяты не найдены.");
+  status.textContent="Загружено аятов: "+data.verses.length;
+  list.innerHTML=data.verses.map(v=>'<article class="ayah"><div class="ayah-number">Аят '+escapeHTML(String(v.verse_number))+'</div><div class="ayah-arabic" lang="ar" translate="no">'+escapeHTML(v.arabic||"")+'</div><div class="ayah-label">Русский перевод</div><div class="ayah-translation">'+escapeHTML(v.translation||"Перевод для этого аята пока недоступен.")+'</div><div class="ayah-label">Транслитерация</div><div class="ayah-translit">'+escapeHTML(v.transliteration||"Транслитерация пока недоступна.")+'</div></article>').join("");
+ }catch(error){status.textContent="Не удалось загрузить аяты: "+error.message;}
+}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function closeReader(){ $("reader").classList.remove("active");$("home").style.display="block";selected=null;window.scrollTo({top:0,behavior:"smooth"});}
 function updateBookmarkButton(){if(!selected)return;$("bookmarkBtn").textContent=saved.includes(selected[0])?"★ Удалить из закладок":"☆ Добавить в закладки";}
 function renderBookmarks(){
