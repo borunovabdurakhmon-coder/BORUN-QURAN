@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#073f32">
+<meta name="google" content="notranslate">
+<title>BORUN QURAN</title>
+<link rel="manifest" href="./manifest.json">
+<style>
+:root{color-scheme:light;--green:#073f32;--green2:#0b5b46;--gold:#c7a45b;--bg:#f5f6f1;--card:#fff;--ink:#19392f;--muted:#75847c;--line:#e4e9e3}
+[data-theme=dark]{color-scheme:dark;--bg:#101a16;--card:#192720;--ink:#e8f0e9;--muted:#a6b5aa;--line:#304239;--green:#092f27;--green2:#174c3c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(145deg,var(--green),#0b5944);color:#fff;padding:24px 18px 26px;border-radius:0 0 28px 28px}
+.top{display:flex;align-items:center;justify-content:space-between;max-width:760px;margin:auto}.brand{font-weight:800;letter-spacing:1.5px;font-size:19px}.top button{background:#ffffff1c;color:white;border:1px solid #ffffff45;border-radius:12px;padding:9px 12px}
+.hero{text-align:center;padding:18px 0 5px}.arabic-title{font-family:"Noto Naskh Arabic","Amiri",serif;font-size:34px;direction:rtl;margin:2px}.sub{color:#e8d7a9;font-size:14px}.stats{display:flex;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap}.pill{border:1px solid #ffffff35;background:#ffffff12;padding:5px 11px;border-radius:30px;font-size:12px}
+main{max-width:760px;margin:auto;padding:20px 16px 40px}.welcome{margin:2px 0 14px}.welcome h1{font-size:21px;margin:0 0 4px}.welcome p{margin:0;color:var(--muted);font-size:14px}
+.search{position:relative;margin:18px 0}.search input{width:100%;padding:15px 16px;border:1px solid var(--line);border-radius:15px;background:var(--card);color:var(--ink);font-size:16px;outline:none}.search input:focus{border-color:var(--gold)}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px}.section-head h2{font-size:17px;margin:0}.section-head span{font-size:12px;color:var(--muted)}
+.list{display:grid;gap:9px}.surah{display:flex;align-items:center;gap:13px;width:100%;padding:13px;background:var(--card);border:1px solid var(--line);border-radius:15px;color:var(--ink);text-align:left;cursor:pointer}.num{width:39px;height:39px;display:grid;place-items:center;flex:none;color:var(--gold);font-weight:700;border:1px solid #c7a45b66;border-radius:12px;transform:rotate(0deg)}.surah-info{min-width:0;flex:1}.surah-name{font-weight:700}.surah-meta{font-size:12px;color:var(--muted)}.surah-ar{font-family:"Noto Naskh Arabic","Amiri",serif;direction:rtl;font-size:21px}
+.panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:16px}.panel.active{display:block}.back{border:0;background:transparent;color:var(--green2);font-weight:700;padding:4px 0 12px}.reader-title{text-align:center}.reader-title .surah-ar{font-size:30px}.reader-title h2{margin:3px}.reader-title p{color:var(--muted);font-size:13px}.notice{background:#c7a45b18;border:1px solid #c7a45b66;border-radius:13px;padding:13px;font-size:13px;color:var(--ink);margin-top:14px}.notice a{color:var(--green2);font-weight:700}
+.settings{display:flex;gap:9px;flex-wrap:wrap}.settings button,.action{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 13px;border-radius:12px}.settings button.active{border-color:var(--gold);background:#c7a45b18}
+.empty{padding:24px;text-align:center;color:var(--muted);background:var(--card);border-radius:14px}.footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 10px}.small{font-size:12px;color:var(--muted)}
+@media(min-width:600px){.list{grid-template-columns:1fr 1fr}.surah{min-width:0}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="brand">BORUN QURAN</div><button id="themeBtn" aria-label="Переключить тему">☾ Тема</button></div>
+ <div class="hero"><div class="arabic-title" lang="ar" translate="no">الْقُرْآنُ الْكَرِيمُ</div><div class="sub">Священный Коран</div><div class="stats"><span class="pill">114 сур</span><span class="pill">30 джузов</span><span class="pill">Арабский · Русский</span></div></div>
+</header>
+<main>
+ <section id="home">
+  <div class="welcome"><h1>Ассаляму алейкум!</h1><p>Выберите суру для чтения.</p></div>
+  <div class="search"><input id="search" type="search" placeholder="Поиск по названию или номеру..." autocomplete="off"></div>
+  <div class="section-head"><h2>Все суры</h2><span id="count">114 сур</span></div>
+  <div class="list" id="surahList"></div>
+ </section>
+ <section id="reader" class="panel">
+  <button class="back" id="backBtn">← Все суры</button>
+  <div class="reader-title"><div class="surah-ar" id="readerArabic" lang="ar" translate="no"></div><h2 id="readerName"></h2><p id="readerMeta"></p></div>
+  <div class="notice">
+   <strong>Подключение проверенного текста</strong><br>
+   Интерфейс и каталог готовы. Для показа аятов с арабским оригиналом, русским переводом и транслитерацией нужно подключить официальный серверный доступ Quran Foundation. Секретные ключи нельзя помещать в приложение или GitHub Pages.
+   <p><a href="https://api-docs.quran.com/docs/quickstart/" target="_blank" rel="noopener">Официальная документация Quran Foundation</a></p>
+  </div>
+  <p class="small">Мы не будем подставлять непроверенный текст вместо аятов Корана.</p>
+  <button class="action" id="bookmarkBtn">☆ Добавить в закладки</button>
+ </section>
+ <section style="margin-top:24px">
+  <div class="section-head"><h2>Мои закладки</h2><span id="savedCount">0 сохранено</span></div>
+  <div id="bookmarks" class="settings"><span class="small">Пока закладок нет.</span></div>
+ </section>
+ <div class="section-head"><h2>Язык отображения</h2></div>
+ <div class="settings"><button class="active">العربية</button><button class="active">Русский</button><button class="active">Транслитерация</button></div>
+ <p class="small">Все три варианта будут доступны для каждого аята после подключения проверенного источника.</p>
+ <div class="footer">BORUN QURAN · Учебный и читательский проект<br>Текст Корана должен сохраняться без изменений.</div>
+</main>
+<script>
+const surahs = [
+[1,"Аль-Фатиха","الفاتحة","Открывающая",7,"Мекканская"],
+[2,"Аль-Бакара","البقرة","Корова",286,"Мединская"],
+[3,"Аль Имран","آل عمران","Семейство Имрана",200,"Мединская"],
+[4,"Ан-Ниса","النساء","Женщины",176,"Мединская"],
+[5,"Аль-Маида","المائدة","Трапеза",120,"Мединская"],
+[6,"Аль-Анам","الأنعام","Скот",165,"Мекканская"],
+[7,"Аль-Араф","الأعراف","Ограды",206,"Мекканская"],
+[8,"Аль-Анфаль","الأنفال","Трофеи",75,"Мединская"],
+[9,"Ат-Тауба","التوبة","Покаяние",129,"Мединская"],
+[10,"Юнус","يونس","Юнус",109,"Мекканская"],
+[11,"Худ","هود","Худ",123,"Мекканская"],
+[12,"Юсуф","يوسف","Юсуф",111,"Мекканская"],
+[13,"Ар-Раад","الرعد","Гром",43,"Мединская"],
+[14,"Ибрахим","ابراهيم","Ибрахим",52,"Мекканская"],
+[15,"Аль-Хиджр","الحجر","Аль-Хиджр",99,"Мекканская"],
+[16,"Ан-Нахль","النحل","Пчёлы",128,"Мекканская"],
+[17,"Аль-Исра","الإسراء","Ночное путешествие",111,"Мекканская"],
+[18,"Аль-Кахф","الكهف","Пещера",110,"Мекканская"],
+[19,"Марьям","مريم","Марьям",98,"Мекканская"],
+[20,"Та Ха","طه","Та Ха",135,"Мекканская"],
+[21,"Аль-Анбия","الأنبياء","Пророки",112,"Мекканская"],
+[22,"Аль-Хадж","الحج","Паломничество",78,"Мединская"],
+[23,"Аль-Муминун","المؤمنون","Верующие",118,"Мекканская"],
+[24,"Ан-Нур","النور","Свет",64,"Мединская"],
+[25,"Аль-Фуркан","الفرقان","Различение",77,"Мекканская"],
+[26,"Аш-Шуара","الشعراء","Поэты",227,"Мекканская"],
+[27,"Ан-Намль","النمل","Муравьи",93,"Мекканская"],
+[28,"Аль-Касас","القصص","Рассказ",88,"Мекканская"],
+[29,"Аль-Анкабут","العنكبوت","Паук",69,"Мекканская"],
+[30,"Ар-Рум","الروم","Римляне",60,"Мекканская"],
+[31,"Лукман","لقمان","Лукман",34,"Мекканская"],
+[32,"Ас-Саджда","السجدة","Земной поклон",30,"Мекканская"],
+[33,"Аль-Ахзаб","الأحزاب","Союзники",73,"Мединская"],
+[34,"Саба","سبأ","Саба",54,"Мекканская"],
+[35,"Фатыр","فاطر","Творец",45,"Мекканская"],
+[36,"Я Син","يس","Я Син",83,"Мекканская"],
+[37,"Ас-Саффат","الصافات","Выстроившиеся в ряды",182,"Мекканская"],
+[38,"Сад","ص","Сад",88,"Мекканская"],
+[39,"Аз-Зумар","الزمر","Толпы",75,"Мекканская"],
+[40,"Гафир","غافر","Прощающий",85,"Мекканская"],
+[41,"Фуссилат","فصلت","Разъяснены",54,"Мекканская"],
+[42,"Аш-Шура","الشورى","Совет",53,"Мекканская"],
+[43,"Аз-Зухруф","الزخرف","Украшения",89,"Мекканская"],
+[44,"Ад-Духан","الدخان","Дым",59,"Мекканская"],
+[45,"Аль-Джасия","الجاثية","Коленопреклонённые",37,"Мекканская"],
+[46,"Аль-Ахкаф","الأحقاف","Барханы",35,"Мекканская"],
+[47,"Мухаммад","محمد","Мухаммад",38,"Мединская"],
+[48,"Аль-Фатх","الفتح","Победа",29,"Мединская"],
+[49,"Аль-Худжурат","الحجرات","Комнаты",18,"Мединская"],
+[50,"Каф","ق","Каф",45,"Мекканская"],
+[51,"Аз-Зарият","الذاريات","Рассеивающие",60,"Мекканская"],
+[52,"Ат-Тур","الطور","Гора",49,"Мекканская"],
+[53,"Ан-Наджм","النجم","Звезда",62,"Мекканская"],
+[54,"Аль-Камар","القمر","Луна",55,"Мекканская"],
+[55,"Ар-Рахман","الرحمن","Милостивый",78,"Мединская"],
+[56,"Аль-Вакиа","الواقعة","Событие",96,"Мекканская"],
+[57,"Аль-Хадид","الحديد","Железо",29,"Мединская"],
+[58,"Аль-Муджадила","المجادلة","Препирающаяся",22,"Мединская"],
+[59,"Аль-Хашр","الحشر","Сбор",24,"Мединская"],
+[60,"Аль-Мумтахана","الممتحنة","Испытуемая",13,"Мединская"],
+[61,"Ас-Сафф","الصف","Ряд",14,"Мединская"],
+[62,"Аль-Джума","الجمعة","Пятница",11,"Мединская"],
+[63,"Аль-Мунафикун","المنافقون","Лицемеры",11,"Мединская"],
+[64,"Ат-Тагабун","التغابун","Взаимное обделение",18,"Мединская"],
+[65,"Ат-Талак","الطلاق","Развод",12,"Мединская"],
+[66,"Ат-Тахрим","التحريم","Запрещение",12,"Мединская"],
+[67,"Аль-Мульк","الملك","Власть",30,"Мекканская"],
+[68,"Аль-Калям","القلم","Письменная трость",52,"Мекканская"],
+[69,"Аль-Хакка","الحاقة","Неизбежное",52,"Мекканская"],
+[70,"Аль-Мааридж","المعارج","Ступени",44,"Мекканская"],
+[71,"Нух","نوح","Нух",28,"Мекканская"],
+[72,"Аль-Джинн","الجن","Джинны",28,"Мекканская"],
+[73,"Аль-Муззаммиль","المزمل","Закутавшийся",20,"Мекканская"],
+[74,"Аль-Муддассир","المدثر","Завернувшийся",56,"Мекканская"],
+[75,"Аль-Кияма","القيامة","Воскресение",40,"Мекканская"],
+[76,"Аль-Инсан","الإنسان","Человек",31,"Мединская"],
+[77,"Аль-Мурсалят","المرسلات","Посылаемые",50,"Мекканская"],
+[78,"Ан-Наба","النبأ","Весть",40,"Мекканская"],
+[79,"Ан-Назиат","النازعات","Исторгающие",46,"Мекканская"],
+[80,"Абаса","عبس","Нахмурился",42,"Мекканская"],
+[81,"Ат-Таквир","التكوير","Скручивание",29,"Мекканская"],
+[82,"Аль-Инфитар","الإنفطار","Раскалывание",19,"Мекканская"],
+[83,"Аль-Мутаффифин","المطففين","Обвешивающие",36,"Мекканская"],
+[84,"Аль-Иншикак","الإنشقاق","Разверзнется",25,"Мекканская"],
+[85,"Аль-Бурудж","البروج","Созвездия",22,"Мекканская"],
+[86,"Ат-Тарик","الطارق","Ночной путник",17,"Мекканская"],
+[87,"Аль-Аля","الأعلى","Всевышний",19,"Мекканская"],
+[88,"Аль-Гашия","الغاشية","Покрывающее",26,"Мекканская"],
+[89,"Аль-Фаджр","الفجر","Заря",30,"Мекканская"],
+[90,"Аль-Баляд","البلد","Город",20,"Мекканская"],
+[91,"Аш-Шамс","الشمس","Солнце",15,"Мекканская"],
+[92,"Аль-Ляйль","الليل","Ночь",21,"Мекканская"],
+[93,"Ад-Духа","الضحى","Утро",11,"Мекканская"],
+[94,"Аш-Шарх","الشرح","Раскрытие",8,"Мекканская"],
+[95,"Ат-Тин","التين","Смоковница",8,"Мекканская"],
+[96,"Аль-Аляк","العلق","Сгусток",19,"Мекканская"],
+[97,"Аль-Кадр","القدر","Предопределение",5,"Мекканская"],
+[98,"Аль-Баййина","البينة","Ясное знамение",8,"Мединская"],
+[99,"Аз-Зальзаля","الزلزلة","Сотрясение",8,"Мединская"],
+[100,"Аль-Адият","العاديات","Скачущие",11,"Мекканская"],
+[101,"Аль-Кариа","القارعة","Поражающее",11,"Мекканская"],
+[102,"Ат-Такасур","التكاثر","Приумножение",8,"Мекканская"],
+[103,"Аль-Аср","العصر","Предвечернее время",3,"Мекканская"],
+[104,"Аль-Хумаза","الهمزة","Хулитель",9,"Мекканская"],
+[105,"Аль-Филь","الفيل","Слон",5,"Мекканская"],
+[106,"Курайш","قريش","Курайшиты",4,"Мекканская"],
+[107,"Аль-Маун","الماعون","Подаяние",7,"Мекканская"],
+[108,"Аль-Каусар","الكوثر","Изобилие",3,"Мекканская"],
+[109,"Аль-Кафирун","الكافرون","Неверующие",6,"Мекканская"],
+[110,"Ан-Наср","النصر","Помощь",3,"Мединская"],
+[111,"Аль-Масад","المسد","Пальмовые волокна",5,"Мекканская"],
+[112,"Аль-Ихляс","الإخلاص","Искренность",4,"Мекканская"],
+[113,"Аль-Фаляк","الفلق","Рассвет",5,"Мекканская"],
+[114,"Ан-Нас","الناس","Люди",6,"Мекканская"]
+];
+const $=id=>document.getElementById(id);
+let selected=null;
+let saved=JSON.parse(localStorage.getItem("borun-quran-bookmarks")||"[]");
+function render(filter=""){
+ const q=filter.trim().toLowerCase();
+ const found=surahs.filter(s=>String(s[0]).includes(q)||s[1].toLowerCase().includes(q)||s[2].includes(q)||s[3].toLowerCase().includes(q));
+ $("count").textContent=found.length+" из 114 сур";
+ $("surahList").innerHTML=found.length?found.map(s=>'<button class="surah" data-id="'+s[0]+'"><span class="num">'+s[0]+'</span><span class="surah-info"><span class="surah-name">'+s[1]+'</span><br><span class="surah-meta">'+s[3]+' · '+s[4]+' аятов</span></span><span class="surah-ar" lang="ar" translate="no">'+s[2]+'</span></button>').join(""):'<div class="empty">Ничего не найдено.</div>';
+ document.querySelectorAll(".surah").forEach(b=>b.addEventListener("click",()=>openSurah(Number(b.dataset.id))));
+}
+function openSurah(id){
+ selected=surahs.find(s=>s[0]===id); if(!selected)return;
+ $("home").style.display="none"; $("reader").classList.add("active");
+ $("readerArabic").textContent=selected[2]; $("readerName").textContent=selected[1]+" — "+selected[3];
+ $("readerMeta").textContent=selected[5]+" · "+selected[4]+" аятов";
+ updateBookmarkButton(); window.scrollTo({top:0,behavior:"smooth"});
+}
+function closeReader(){ $("reader").classList.remove("active");$("home").style.display="block";selected=null;window.scrollTo({top:0,behavior:"smooth"});}
+function updateBookmarkButton(){if(!selected)return;$("bookmarkBtn").textContent=saved.includes(selected[0])?"★ Удалить из закладок":"☆ Добавить в закладки";}
+function renderBookmarks(){
+ $("savedCount").textContent=saved.length+" сохранено";
+ $("bookmarks").innerHTML=saved.length?saved.map(id=>{const s=surahs.find(x=>x[0]===id);return '<button class="action" data-id="'+id+'">'+s[0]+'. '+s[1]+'</button>'}).join(""):'<span class="small">Пока закладок нет.</span>';
+ document.querySelectorAll("#bookmarks button").forEach(b=>b.addEventListener("click",()=>openSurah(Number(b.dataset.id))));
+}
+$("search").addEventListener("input",e=>render(e.target.value));
+$("backBtn").addEventListener("click",closeReader);
+$("bookmarkBtn").addEventListener("click",()=>{if(!selected)return;saved=saved.includes(selected[0])?saved.filter(x=>x!==selected[0]):[...saved,selected[0]];localStorage.setItem("borun-quran-bookmarks",JSON.stringify(saved));updateBookmarkButton();renderBookmarks();});
+$("themeBtn").addEventListener("click",()=>{const dark=document.documentElement.dataset.theme!=="dark";document.documentElement.dataset.theme=dark?"dark":"light";localStorage.setItem("borun-quran-theme",dark?"dark":"light");});
+if(localStorage.getItem("borun-quran-theme")==="dark")document.documentElement.dataset.theme="dark";
+render();renderBookmarks();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
